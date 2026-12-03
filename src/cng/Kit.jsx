@@ -7,6 +7,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { PALETTE, POS, HP_CURVE, FILL_CURVE, LP_CURVE, STOPS, FIRING_ORDER } from './layout.js';
+import Car from './Car.jsx';
 
 const Y = new THREE.Vector3(0, 1, 0);
 const RAIL_Z = [-0.88, -0.66, -0.44, -0.22];
@@ -241,10 +242,10 @@ function Ecu({ m }) {
                 <boxGeometry args={[0.07, 0.08, 0.3]} />
             </mesh>
             {/* loom to the injectors, the sensor, the reducer solenoid and the switch */}
-            <Wire points={[[x + 0.42, y, z + 0.1], [2.3, 1.1, -1.0], [2.85, 0.78, -0.75]]} material={m.rubber} />
-            <Wire points={[[x + 0.42, y, z - 0.1], [2.4, 1.25, -1.2], [2.85, 1.0, -1.12]]} material={m.rubber} />
+            <Wire points={[[x + 0.42, y, z + 0.1], [2.3, 0.85, -1.0], [2.85, 0.78, -0.75]]} material={m.rubber} />
+            <Wire points={[[x + 0.42, y, z - 0.1], [2.4, 1.0, -1.2], [2.85, 1.0, -1.12]]} material={m.rubber} />
             <Wire points={[[x + 0.42, y - 0.03, z], [1.9, 0.9, -0.4], [1.5, 0.6, 0.3], [1.35, 0.42, 0.62]]} material={m.rubber} />
-            <Wire points={[[x - 0.35, y, z - 0.1], [0.8, 1.5, -1.7], [0.27, 1.55, -1.75]]} material={m.rubber} />
+            <Wire points={[[x - 0.35, y, z - 0.1], [0.8, 1.2, -1.7], [0.27, 1.55, -1.75]]} material={m.rubber} />
         </group>
     );
 }
@@ -266,25 +267,12 @@ function Switch({ m, leds }) {
     );
 }
 
-// Faint outline of the car and engine, for scale and orientation
+// Faint outline of the engine under the bonnet, for scale
 function Ghost({ m }) {
-    const footprint = useMemo(() => new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(
-            [[-3.9, -2.1], [3.7, -2.1], [3.7, 2.1], [-3.9, 2.1], [-3.9, -2.1]].map(([px, pz]) => new THREE.Vector3(px, -0.95, pz))
-        ),
-        m.ghost
-    ), [m]);
-    // the firewall between cabin and engine bay
-    const bulkhead = useMemo(() => new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0.9, -0.95, -2.1), new THREE.Vector3(0.9, -0.95, 2.1)]),
-        m.ghost
-    ), [m]);
     const block = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(1.0, 0.8, 1.4)), []);
     const plenum = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(0.28, 0.32, 1.15)), []);
     return (
         <group>
-            <primitive object={footprint} />
-            <primitive object={bulkhead} />
             <lineSegments geometry={block} material={m.ghost} position={[2.9, -0.5, -0.55]} />
             <lineSegments geometry={plenum} material={m.ghost} position={[3.38, 0.04, -0.55]} />
             {RAIL_Z.map((iz) => (
@@ -292,10 +280,10 @@ function Ghost({ m }) {
                     <cylinderGeometry args={[0.055, 0.055, 0.5, 18]} />
                 </mesh>
             ))}
-            <Html position={[-3.1, -0.95, 2.35]} center zIndexRange={[5, 0]}>
+            <Html position={[-3.4, -1.25, 2.7]} center zIndexRange={[5, 0]}>
                 <span className="kit-zone">Boot</span>
             </Html>
-            <Html position={[2.6, -0.95, 2.35]} center zIndexRange={[5, 0]}>
+            <Html position={[3.0, -1.25, 2.7]} center zIndexRange={[5, 0]}>
                 <span className="kit-zone">Engine bay</span>
             </Html>
         </group>
@@ -382,7 +370,7 @@ function Rig({ stop, turn, kit, reduced }) {
     const touring = stop !== 'overview';
     useEffect(() => {
         const { width: w, height: h } = size;
-        if (w >= 900) camera.setViewOffset(w, h, Math.min(230, w * 0.15), -h * 0.06, w, h);
+        if (w >= 900) camera.setViewOffset(w, h, Math.min(230, w * 0.15), -h * (touring ? 0.06 : 0.14), w, h);
         else camera.setViewOffset(w, h, 0, touring ? h * 0.17 : -h * 0.02, w, h);
         camera.updateProjectionMatrix();
     }, [size, camera, touring]);
@@ -395,7 +383,7 @@ function Rig({ stop, turn, kit, reduced }) {
 
         // Narrow screens need the camera further back to fit the same subject
         const aspect = size.width / Math.max(size.height * (size.width >= 900 ? 1 : 0.6), 1);
-        const zoom = stop === 'overview' ? THREE.MathUtils.clamp(1.75 / aspect, 1, 2.6) : THREE.MathUtils.clamp(1.1 / aspect, 1, 1.8);
+        const zoom = stop === 'overview' ? THREE.MathUtils.clamp((size.width >= 900 ? 1.75 : 1.95) / aspect, 1, 2.6) : THREE.MathUtils.clamp(1.1 / aspect, 1, 1.8);
 
         v.focus.set(...s.focus).applyAxisAngle(Y, turn.current.now);
         v.view.set(...s.view).multiplyScalar(zoom);
@@ -461,6 +449,7 @@ export default function KitCanvas({ parts, active, onSelect, running, startedAt,
             </Environment>
 
             <group ref={kit}>
+                <Car touring={stop !== 'overview'} />
                 <Ghost m={m} />
                 <Part {...pin('fill')} label={[POS.fill[0], POS.fill[1] + 0.32, POS.fill[2]]}><FillValve m={m} /></Part>
                 <Part {...pin('cylinder')} label={[POS.cylinder[0], POS.cylinder[1] + 0.68, POS.cylinder[2]]}><Cylinder m={m} /></Part>

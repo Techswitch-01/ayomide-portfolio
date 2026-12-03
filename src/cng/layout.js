@@ -1,4 +1,4 @@
-// Where each part of the kit sits, in metres-ish scene units. The car's rear (boot) is on the
+// Where each part of the kit sits, in metres-ish scene units, inside the car body in Car.jsx. The car's rear (boot) is on the
 // left (-x), the engine bay on the right (+x). `focus` is the point the camera looks at for that
 // part and `view` is the camera offset from it.
 
@@ -20,7 +20,7 @@ export const POS = {
     filter: [2.05, 0.15, -0.05],
     rail: [2.85, 0.62, -0.55],
     sensor: [2.85, 0.92, -1.12],
-    ecu: [1.55, 1.35, -1.45],
+    ecu: [1.55, 0.95, -1.45],
     switch: [0.1, 1.55, -1.75],
     manifold: [2.85, 0.05, -0.55],
 };
@@ -64,7 +64,7 @@ export const LP_CURVE = new THREE.CatmullRomCurve3(
 );
 
 export const STOPS = {
-    overview: { focus: [0, 0.1, 0], view: [0.6, 5.2, 11.2] },
+    overview: { focus: [0, 0.3, 0], view: [1.6, 6.6, 15.6] },
     fill: { focus: POS.fill, view: [1.3, 1.2, 3.3] },
     cylinder: { focus: POS.cylinder, view: [2.2, 1.9, 5.0] },
     line: { focus: [-1.0, -0.5, 1.1], view: [0.8, 1.4, 5.2] },
@@ -72,7 +72,7 @@ export const STOPS = {
     filter: { focus: POS.filter, view: [1.1, 1.1, 2.9] },
     rail: { focus: POS.rail, view: [2.3, 1.6, 3.1] },
     sensor: { focus: POS.sensor, view: [1.9, 1.1, 2.4] },
-    ecu: { focus: POS.ecu, view: [0.8, 1.7, 3.2] },
+    ecu: { focus: POS.ecu, view: [0.8, 2.0, 3.6] },
     switch: { focus: POS.switch, view: [0.5, 1.0, 2.8] },
 };
 
