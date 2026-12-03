@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <script>document.documentElement.classList.add('js');</script>
+
+    <title>AgroConnect | Case Study by Ayomide Sobukonla</title>
+    <meta name="description" content="How AgroConnect lets Nigerian farmers sell produce straight to buyers: atomic Firestore checkout, role-based security rules with 53 emulator tests, and a design system drawn from the open-air market.">
+    <link rel="canonical" href="https://sobukonla-ayomide.netlify.app/agroconnect.html">
+    <meta name="theme-color" content="#f4f4f5">
+    <link rel="icon" type="image/jpeg" href="assets/ayomide-sobukonla-ceo-vicxien-corp.jpg">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://sobukonla-ayomide.netlify.app/agroconnect.html">
+    <meta property="og:title" content="AgroConnect: from the farm straight to the buyer">
+    <meta property="og:description" content="Case study of a farm-to-buyer marketplace built with Flutter and Firebase.">
+    <meta property="og:image" content="https://sobukonla-ayomide.netlify.app/assets/agroconnect/buyer-home.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body class="selection:bg-brand selection:text-white">
+
+<!-- Icon sprite (Lucide, ISC licence) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <defs>
+        <g id="i-back"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></g>
+        <g id="i-arrow"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></g>
+        <g id="i-out"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></g>
+        <g id="i-refresh"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g>
+        <g id="i-split"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></g>
+        <g id="i-minus"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></g>
+        <g id="i-basket"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></g>
+        <g id="i-shield"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g>
+        <g id="i-user-x"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5"/><path d="m22 8-5 5"/></g>
+        <g id="i-edit"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></g>
+        <g id="i-steps"><path d="M5 12h14"/><path d="M5 5h6"/><path d="M13 19h6"/></g>
+        <g id="i-route"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></g>
+        <g id="i-test"><path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5c-1.4 0-2.5-1.1-2.5-2.5V2"/><path d="M8.5 2h7"/><path d="M14.5 16h-5"/></g>
+        <g id="i-palette"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></g>
+        <g id="i-brush"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></g>
+        <g id="i-motion"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></g>
+        <g id="i-chat"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></g>
+        <g id="i-chart"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></g>
+        <g id="i-live"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></g>
+    </defs>
+</svg>
+
+<header class="fixed top-0 inset-x-0 z-50 bg-paper/85 backdrop-blur-xl border-b border-black/[0.08]">
+    <nav class="container-x flex items-center justify-between h-[72px]" aria-label="Main">
+        <a href="index.html" class="font-display text-2xl font-bold tracking-tighter"><span class="text-brand">Ayo</span>mide.</a>
+        <a href="index.html#work" class="btn-line !py-2.5 !px-5 !text-[14px]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg>
+            All work
+        </a>
+    </nav>
+</header>
+
+<main class="pt-[72px]">
+
+    <!-- INTRO -->
+    <section class="container-x pt-16 md:pt-24 pb-16 grid lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 reveal">
+            <p class="eyebrow text-brand mb-4">Case study · Mobile &amp; web app · Marketplace</p>
+            <h1 class="font-display font-bold text-[44px] md:text-[64px] leading-[1.05] tracking-tight mb-6">
+                AgroConnect:<br>from the farm straight to the buyer.
+            </h1>
+            <p class="text-lg leading-relaxed text-ink/75 max-w-xl mb-8">
+                A marketplace where Nigerian farmers sell their harvest directly to buyers and retailers, without a middleman taking a cut. The hard part isn't the product grid. It's making sure stock, prices and orders stay true while many people buy from many farmers at the same time.
+            </p>
+            <dl class="max-w-md mb-8">
+                <div class="spec"><dt>Role</dt><dd>Design, engineering, deployment</dd></div>
+                <div class="spec"><dt>Stack</dt><dd class="flex flex-wrap gap-2">
+                    <span class="chip"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13/icons/flutter.svg" alt="">Flutter</span>
+                    <span class="chip"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13/icons/firebase.svg" alt="">Firebase</span>
+                    <span class="chip"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13/icons/cloudinary.svg" alt="">Cloudinary</span>
+                    <span class="chip">Riverpod</span>
+                    <span class="chip">go_router</span>
+                </dd></div>
+                <div class="spec"><dt>Platforms</dt><dd>Android and the web, from one codebase</dd></div>
+                <div class="spec"><dt>Origin</dt><dd>University group project (IFT 401), then redesigned, hardened and launched</dd></div>
+                <div class="spec"><dt>Status</dt><dd>Live on the web, installable on iPhone</dd></div>
+            </dl>
+            <div class="flex flex-wrap gap-3">
+                <a class="btn-solid" href="https://agroconnect-ift401.web.app" target="_blank" rel="noopener">
+                    Open the web app
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-out"/></svg>
+                </a>
+                <!-- Uncomment once github.com/Techswitch-01/agroconnect is public (it 404s while private)
+                <a class="btn-line" href="https://github.com/Techswitch-01/agroconnect" target="_blank" rel="noopener">
+                    View the source
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-out"/></svg>
+                </a>
+                -->
+            </div>
+        </div>
+        <div class="lg:col-span-5 reveal" style="transition-delay:150ms">
+            <div class="phone max-w-[280px] mx-auto">
+                <img src="assets/agroconnect/splash.jpg" alt="AgroConnect splash screen with a seedling logo and a welcome in Yoruba, Hausa and Igbo" width="591" height="1280">
+            </div>
+        </div>
+    </section>
+
+    <!-- CHECKOUT -->
+    <section class="container-x py-16 md:py-24" aria-labelledby="checkout-title">
+        <div class="mb-12 reveal">
+            <p class="eyebrow mb-3">01 / Checkout</p>
+            <h2 id="checkout-title" class="font-display text-[32px] md:text-[40px] font-semibold tracking-tight mb-4">Two buyers, one crate left</h2>
+            <p class="text-ink/70 leading-relaxed max-w-2xl">A basket can hold produce from several farmers, and someone else might be checking out the same tomatoes at the same moment. So checkout runs as one Firestore transaction. Either every step below happens, or none of them do.</p>
+        </div>
+
+        <ol class="grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-black/[0.08] rounded-card overflow-hidden border border-black/[0.08]">
+            <li class="bg-paper p-8 flex flex-col gap-4 reveal">
+                <p class="font-mono text-[12px] text-brand">Step 1</p>
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-refresh"/></svg>
+                <h3 class="font-display text-[20px] font-semibold">Re-read what's live</h3>
+                <p class="text-ink/70 text-[15px] leading-relaxed">The basket isn't trusted. Stock and prices are read again from the database, so the buyer pays today's price for stock that actually exists.</p>
+            </li>
+            <li class="bg-paper p-8 flex flex-col gap-4 reveal" style="transition-delay:80ms">
+                <p class="font-mono text-[12px] text-brand">Step 2</p>
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-split"/></svg>
+                <h3 class="font-display text-[20px] font-semibold">One order per farmer</h3>
+                <p class="text-ink/70 text-[15px] leading-relaxed">The basket is split by farmer, so each farmer only sees, confirms and fulfils their own part of the purchase.</p>
+            </li>
+            <li class="bg-paper p-8 flex flex-col gap-4 reveal" style="transition-delay:160ms">
+                <p class="font-mono text-[12px] text-brand">Step 3</p>
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-minus"/></svg>
+                <h3 class="font-display text-[20px] font-semibold">Deduct the stock</h3>
+                <p class="text-ink/70 text-[15px] leading-relaxed">Stock comes off every listing and the orders are created in the same step. If another buyer got there first, the whole checkout is rejected instead of overselling.</p>
+            </li>
+            <li class="bg-paper p-8 flex flex-col gap-4 reveal" style="transition-delay:240ms">
+                <p class="font-mono text-[12px] text-brand">Step 4</p>
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-basket"/></svg>
+                <h3 class="font-display text-[20px] font-semibold">Clear the basket</h3>
+                <p class="text-ink/70 text-[15px] leading-relaxed">The basket empties only when the orders exist. Cancelling an order later puts the stock back, inside a transaction too.</p>
+            </li>
+        </ol>
+
+        <div class="mt-6 card p-6 md:p-8 reveal">
+            <p class="eyebrow mb-5">After checkout, both sides follow the order live</p>
+            <ol class="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono text-[13px] md:text-[15px]">
+                <li class="rounded-xl border border-black/10 px-4 py-3"><span class="text-steel">01</span> Pending</li>
+                <li class="rounded-xl border border-black/10 px-4 py-3"><span class="text-steel">02</span> Confirmed</li>
+                <li class="rounded-xl border border-black/10 px-4 py-3"><span class="text-steel">03</span> Ready</li>
+                <li class="rounded-xl border border-brand/40 text-brand px-4 py-3"><span class="opacity-70">04</span> Completed</li>
+            </ol>
+            <p class="text-ink/70 text-[15px] leading-relaxed mt-5 max-w-2xl">Stock, prices, order status and badges all update in real time through Firestore listeners. Before checkout, the basket flags anything that has sold out or now exceeds the stock left, with a one-tap fix.</p>
+        </div>
+    </section>
+
+    <!-- SCREENS -->
+    <section class="container-x py-16 md:py-24" aria-labelledby="screens-title">
+        <div class="mb-12 reveal">
+            <p class="eyebrow mb-3">02 / Buyer and farmer side</p>
+            <h2 id="screens-title" class="font-display text-[32px] md:text-[40px] font-semibold tracking-tight">The screens people use</h2>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 md:gap-8">
+            <figure class="reveal">
+                <div class="phone"><img src="assets/agroconnect/buyer-home.jpg" alt="Buyer home with a time-aware greeting, produce search and categories" loading="lazy" width="591" height="1280"></div>
+                <figcaption class="mt-4"><p class="eyebrow">Buyer home</p><p class="text-sm text-ink/70 mt-1">Fresh listings and a greeting in English plus Yoruba, Hausa or Igbo, depending on the time of day.</p></figcaption>
+            </figure>
+            <figure class="reveal" style="transition-delay:80ms">
+                <div class="phone"><img src="assets/agroconnect/product-details.jpg" alt="Market listings with Naira prices per unit and live stock levels" loading="lazy" width="591" height="1280"></div>
+                <figcaption class="mt-4"><p class="eyebrow">Market</p><p class="text-sm text-ink/70 mt-1">Naira prices per kg, bag, basket, crate or bunch, with live stock: in stock, only 2 left, sold out.</p></figcaption>
+            </figure>
+            <figure class="reveal" style="transition-delay:160ms">
+                <div class="phone"><img src="assets/agroconnect/checkout-celebration.jpg" alt="Order placed confirmation with confetti and a Track my order button" loading="lazy" width="591" height="1280"></div>
+                <figcaption class="mt-4"><p class="eyebrow">Order placed</p><p class="text-sm text-ink/70 mt-1">A confetti moment once the checkout transaction goes through.</p></figcaption>
+            </figure>
+            <figure class="reveal" style="transition-delay:240ms">
+                <div class="phone"><img src="assets/agroconnect/farmer-dashboard.jpg" alt="Farmer dashboard with earnings, a new-order alert and a 7-day orders chart" loading="lazy" width="591" height="1280"></div>
+                <figcaption class="mt-4"><p class="eyebrow">Farmer dashboard</p><p class="text-sm text-ink/70 mt-1">Earnings, a 7-day orders chart and low-stock alerts.</p></figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <!-- SECURITY -->
+    <section class="border-y border-black/[0.06] py-16 md:py-24" aria-labelledby="rules-title">
+        <div class="container-x">
+            <div class="mb-12 reveal">
+                <p class="eyebrow mb-3">03 / Access</p>
+                <h2 id="rules-title" class="font-display text-[32px] md:text-[40px] font-semibold tracking-tight mb-4">Three roles, enforced twice</h2>
+                <p class="text-ink/70 leading-relaxed max-w-2xl">Farmers, buyers and an administrator each see a different app. The app steers them with a central go_router redirect, but the real line is drawn on the server by Firestore Security Rules, so a modified client can't get around it.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="card p-7 reveal">
+                    <svg class="w-6 h-6 text-brand mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-shield"/></svg>
+                    <h3 class="font-display text-[18px] font-semibold mb-2">No self-promotion</h3>
+                    <p class="text-ink/70 text-[15px] leading-relaxed">Nobody can make themselves an admin by editing their own profile.</p>
+                </div>
+                <div class="card p-7 reveal" style="transition-delay:60ms">
+                    <svg class="w-6 h-6 text-brand mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-edit"/></svg>
+                    <h3 class="font-display text-[18px] font-semibold mb-2">Your listings only</h3>
+                    <p class="text-ink/70 text-[15px] leading-relaxed">A farmer can edit and remove their own produce, never another farmer's.</p>
+                </div>
+                <div class="card p-7 reveal" style="transition-delay:120ms">
+                    <svg class="w-6 h-6 text-brand mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-steps"/></svg>
+                    <h3 class="font-display text-[18px] font-semibold mb-2">One step at a time</h3>
+                    <p class="text-ink/70 text-[15px] leading-relaxed">An order can only move to the next valid status. It can't jump from Pending to Completed.</p>
+                </div>
+                <div class="card p-7 reveal">
+                    <svg class="w-6 h-6 text-brand mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-user-x"/></svg>
+                    <h3 class="font-display text-[18px] font-semibold mb-2">Suspended means read-only</h3>
+                    <p class="text-ink/70 text-[15px] leading-relaxed">When the admin suspends an account, it can no longer write anything.</p>
+                </div>
+                <div class="card p-7 reveal" style="transition-delay:60ms">
+                    <svg class="w-6 h-6 text-brand mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-route"/></svg>
+                    <h3 class="font-display text-[18px] font-semibold mb-2">Role-based routing</h3>
+                    <p class="text-ink/70 text-[15px] leading-relaxed">One redirect decides where each user lands after sign-in, by email and password or Google.</p>
+                </div>
+                <div class="card p-7 reveal" style="transition-delay:120ms">
+                    <svg class="w-6 h-6 text-brand mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-test"/></svg>
+                    <h3 class="font-display text-[18px] font-semibold mb-2">53 automated tests</h3>
+                    <p class="text-ink/70 text-[15px] leading-relaxed">Every rule is tested against the Firebase Emulator, so a change to the rules can't quietly open a hole.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DESIGN -->
+    <section class="container-x py-16 md:py-24" aria-labelledby="design-title">
+        <div class="mb-12 reveal">
+            <p class="eyebrow mb-3">04 / Design</p>
+            <h2 id="design-title" class="font-display text-[32px] md:text-[40px] font-semibold tracking-tight mb-4">Designed like a Nigerian produce market</h2>
+            <p class="text-ink/70 leading-relaxed max-w-2xl">I built a design system called “Harvest Market” around the open-air market: deep leaf green, ripe mango, red clay and cream, with Fraunces headings and DM Sans body text bundled into the app so they work offline.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="card p-7 reveal">
+                <svg class="w-6 h-6 text-brand mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-brush"/></svg>
+                <h3 class="font-display text-[18px] font-semibold mb-2">Drawn in code</h3>
+                <p class="text-ink/70 text-[15px] leading-relaxed">No stock photos. A farm at sunrise, a market stall with Ankara-print cloth and a dusk harvest with order bubbles rising are all drawn and animated with Flutter's CustomPainter.</p>
+            </div>
+            <div class="card p-7 reveal" style="transition-delay:60ms">
+                <svg class="w-6 h-6 text-brand mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-motion"/></svg>
+                <h3 class="font-display text-[18px] font-semibold mb-2">Motion with manners</h3>
+                <p class="text-ink/70 text-[15px] leading-relaxed">Staggered entrances, shimmer loading, count-up numbers, a photo-to-details transition and an animated order tracker. All of it calms down when the phone's "reduce motion" setting is on.</p>
+            </div>
+            <div class="card p-7 reveal" style="transition-delay:120ms">
+                <svg class="w-6 h-6 text-brand mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chat"/></svg>
+                <h3 class="font-display text-[18px] font-semibold mb-2">A local hello</h3>
+                <p class="text-ink/70 text-[15px] leading-relaxed">The greeting follows the time of day, in English plus Yoruba, Hausa or Igbo.</p>
+            </div>
+            <div class="card p-7 reveal" style="transition-delay:180ms">
+                <svg class="w-6 h-6 text-brand mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chart"/></svg>
+                <h3 class="font-display text-[18px] font-semibold mb-2">Dashboards</h3>
+                <p class="text-ink/70 text-[15px] leading-relaxed">Farmers see earnings and low-stock alerts. The admin sees order value and a breakdown by status, and moderates users and listings.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- IPHONE -->
+    <section class="border-y border-black/[0.06] py-16 md:py-24" aria-labelledby="pwa-title">
+        <div class="container-x grid lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-7 reveal">
+                <p class="eyebrow mb-3">05 / iPhone</p>
+                <h2 id="pwa-title" class="font-display text-[32px] md:text-[40px] font-semibold tracking-tight mb-4">On iPhone, without the App Store</h2>
+                <p class="text-ink/70 leading-relaxed max-w-2xl mb-6">The same Flutter code ships to the web as an installable app on Firebase Hosting. I added custom icons and a manifest, a branded loading screen in plain HTML so the first second isn't blank, clean URLs, and a phone-width frame when it's opened on a desktop.</p>
+                <div class="card p-6 max-w-md">
+                    <p class="eyebrow mb-2">Install it</p>
+                    <p class="font-mono text-[14px]">Safari <span class="text-brand">→</span> Share <span class="text-brand">→</span> Add to Home Screen</p>
+                </div>
+            </div>
+            <!-- Add a real screenshot of the web app on an iPhone here later (lg:col-span-5, phone frame), like the intro section -->
+        </div>
+    </section>
+
+    <!-- NEXT -->
+    <section class="container-x py-24">
+        <div class="card px-6 py-14 md:px-16 md:py-16 flex flex-col md:flex-row md:items-center justify-between gap-8 reveal">
+            <div>
+                <p class="eyebrow mb-3">Need something like this?</p>
+                <h2 class="font-display text-[28px] md:text-[40px] font-bold tracking-tight leading-tight">Marketplaces, ordering, anything where stock and money have to add up.</h2>
+            </div>
+            <a class="btn-solid shrink-0" href="index.html#contact">
+                Let's talk
+                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-arrow"/></svg>
+            </a>
+        </div>
+    </section>
+</main>
+
+<footer class="border-t border-black/10 py-10">
+    <div class="container-x flex flex-col md:flex-row justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.14em] text-steel">
+        <p>&copy; <span id="year">2026</span> Ayomide Sobukonla</p>
+        <a class="hover:text-brand transition-colors" href="index.html">Back to portfolio</a>
+    </div>
+</footer>
+
+<script>
+    (function () {
+        const items = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window)) {
+            items.forEach(el => el.classList.add('is-in'));
+            return;
+        }
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-in');
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        items.forEach(el => io.observe(el));
+        document.getElementById('year').textContent = new Date().getFullYear();
+    })();
+</script>
+</body>
+</html>

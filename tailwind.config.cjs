@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-    content: ['./public/vicxien.html'],
+    content: ['./public/vicxien.html', './public/agroconnect.html'],
     theme: {
         extend: {
             colors: {
