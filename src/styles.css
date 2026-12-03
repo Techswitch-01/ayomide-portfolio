@@ -651,6 +651,14 @@ em {
 }
 .specs dd { display: flex; flex-wrap: wrap; gap: 6px; color: var(--fg); }
 .with-icon { align-items: center; }
+.spec-link {
+    color: var(--straw);
+    text-decoration: underline;
+    text-decoration-color: rgba(242, 194, 123, 0.4);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.3s var(--ease);
+}
+.spec-link:hover { text-decoration-color: var(--straw); }
 .live-dot { width: 8px; height: 8px; border-radius: 99px; background: #34d399; box-shadow: 0 0 12px #34d399; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; }

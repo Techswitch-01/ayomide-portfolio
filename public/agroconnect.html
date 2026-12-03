@@ -140,6 +140,60 @@
             </li>
         </ol>
 
+        <!-- RACE DEMO: a browser-only simulation of the checkout transaction. No real data is touched. -->
+        <div id="race" class="mt-6 card p-6 md:p-8 reveal">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+                <div>
+                    <p class="eyebrow text-brand mb-2">Try it yourself</p>
+                    <h3 class="font-display text-[24px] md:text-[30px] font-semibold tracking-tight leading-tight mb-2">Make two buyers race for the last basket</h3>
+                    <p class="text-ink/70 text-[15px] leading-relaxed max-w-xl">Run the race without a transaction, then with one. This is a simulation in your browser of what happens in the database. No real orders are placed.</p>
+                </div>
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Checkout mode">
+                    <button type="button" class="filter-btn" data-mode="naive" aria-pressed="false">Without a transaction</button>
+                    <button type="button" class="filter-btn" data-mode="tx" aria-pressed="true">With AgroConnect's transaction</button>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-5">
+                <!-- The listing -->
+                <div class="lg:col-span-4 rounded-2xl border border-black/10 bg-white p-6 flex flex-col gap-5">
+                    <div>
+                        <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-steel">Listing</p>
+                        <p class="font-display text-[22px] font-semibold mt-1">Sweet oranges</p>
+                        <p class="text-ink/60 text-sm">₦12,000 per basket</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="rounded-xl bg-black/[0.04] p-4">
+                            <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-steel">Baskets left</p>
+                            <p id="race-stock" class="font-display text-[40px] font-bold leading-none mt-2 tabular-nums transition-colors">1</p>
+                        </div>
+                        <div class="rounded-xl bg-black/[0.04] p-4">
+                            <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-steel">Orders made</p>
+                            <p id="race-orders" class="font-display text-[40px] font-bold leading-none mt-2 tabular-nums transition-colors">0</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-3 mt-auto">
+                        <button type="button" id="race-go" class="btn-solid">Both check out now</button>
+                        <button type="button" id="race-reset" class="btn-line" hidden>Reset</button>
+                    </div>
+                </div>
+
+                <!-- The two buyers -->
+                <div class="lg:col-span-8 grid sm:grid-cols-2 gap-5">
+                    <div class="rounded-2xl border border-black/10 bg-white p-6">
+                        <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-steel mb-4">Buyer A's phone</p>
+                        <ol id="race-a" class="flex flex-col gap-2 text-[14px] leading-snug min-h-[180px]"></ol>
+                    </div>
+                    <div class="rounded-2xl border border-black/10 bg-white p-6">
+                        <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-steel mb-4">Buyer B's phone</p>
+                        <ol id="race-b" class="flex flex-col gap-2 text-[14px] leading-snug min-h-[180px]"></ol>
+                    </div>
+                </div>
+            </div>
+
+            <p id="race-result" class="mt-5 rounded-xl px-5 py-4 text-[15px] font-medium bg-black/[0.04] text-ink/70" aria-live="polite">Press “Both check out now” to start the race.</p>
+        </div>
+
         <div class="mt-6 card p-6 md:p-8 reveal">
             <p class="eyebrow mb-5">After checkout, both sides follow the order live</p>
             <ol class="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono text-[13px] md:text-[15px]">
@@ -307,6 +361,117 @@
         }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
         items.forEach(el => io.observe(el));
         document.getElementById('year').textContent = new Date().getFullYear();
+    })();
+
+    // Race demo: simulates two buyers checking out the last basket at once.
+    (function () {
+        const root = document.getElementById('race');
+        if (!root) return;
+        const lanes = { A: document.getElementById('race-a'), B: document.getElementById('race-b') };
+        const stockEl = document.getElementById('race-stock');
+        const ordersEl = document.getElementById('race-orders');
+        const resultEl = document.getElementById('race-result');
+        const goBtn = document.getElementById('race-go');
+        const resetBtn = document.getElementById('race-reset');
+        const modeBtns = root.querySelectorAll('[data-mode]');
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const STEP_MS = reduce ? 0 : 900;
+
+        const TONES = {
+            neutral: 'rounded-lg px-3 py-2 bg-black/[0.04] text-ink/80',
+            good: 'rounded-lg px-3 py-2 bg-emerald-50 text-emerald-800',
+            bad: 'rounded-lg px-3 py-2 bg-red-50 text-brand',
+            warn: 'rounded-lg px-3 py-2 bg-amber-50 text-amber-800',
+        };
+        const RESULT = {
+            idle: 'mt-5 rounded-xl px-5 py-4 text-[15px] font-medium bg-black/[0.04] text-ink/70',
+            good: 'mt-5 rounded-xl px-5 py-4 text-[15px] font-medium bg-emerald-50 text-emerald-800',
+            bad: 'mt-5 rounded-xl px-5 py-4 text-[15px] font-medium bg-red-50 text-brand',
+        };
+
+        let mode = 'tx';
+        let running = false;
+        let timers = [];
+
+        function setCounts(stock, orders, oversold) {
+            stockEl.textContent = stock;
+            ordersEl.textContent = orders;
+            ordersEl.classList.toggle('text-brand', !!oversold);
+        }
+
+        function reset() {
+            timers.forEach(clearTimeout);
+            timers = [];
+            running = false;
+            lanes.A.innerHTML = '';
+            lanes.B.innerHTML = '';
+            setCounts(1, 0, false);
+            resultEl.className = RESULT.idle;
+            resultEl.textContent = 'Press “Both check out now” to start the race.';
+            goBtn.hidden = false;
+            goBtn.disabled = false;
+            resetBtn.hidden = true;
+        }
+
+        function line(lane, text, tone) {
+            const li = document.createElement('li');
+            li.className = TONES[tone || 'neutral'];
+            li.textContent = text;
+            lanes[lane].appendChild(li);
+        }
+
+        // Each tick is a list of actions that happen at the same moment.
+        function naiveScript() {
+            return [
+                [() => { line('A', 'Reads stock: 1 left'); line('B', 'Reads stock: 1 left'); }],
+                [() => { line('A', '1 is enough, so it creates an order'); line('B', '1 is enough, so it creates an order'); setCounts(1, 2, true); }],
+                [() => { line('A', 'Writes stock: 1 − 1 = 0'); line('B', 'Writes stock: 1 − 1 = 0, over the top of A', 'bad'); setCounts(0, 2, true); }],
+                [() => finish('bad', '2 orders for 1 basket. Both phones saw “1 left”, so both sold it, and B’s write silently replaced A’s. One buyer is now waiting for oranges that don’t exist.')],
+            ];
+        }
+
+        function txScript() {
+            const w = Math.random() < 0.5 ? 'A' : 'B';
+            const l = w === 'A' ? 'B' : 'A';
+            return [
+                [() => { line('A', 'Opens a transaction and reads stock: 1 left'); line('B', 'Opens a transaction and reads stock: 1 left'); }],
+                [() => { line(w, 'Commits: stock 1 → 0 and the order is created', 'good'); line(l, 'Tries to commit…'); setCounts(0, 1, false); }],
+                [() => line(l, 'Rejected: the stock changed after it was read', 'warn')],
+                [() => line(l, 'Firestore retries the transaction and re-reads stock: 0 left')],
+                [() => line(l, 'Checkout stops. The basket marks the oranges “Sold out”', 'warn')],
+                [() => finish('good', `1 order for 1 basket. Buyer ${w} got it, and Buyer ${l} was told it sold out before paying anything. Run it again: the winner changes, the outcome doesn’t.`)],
+            ];
+        }
+
+        function finish(tone, text) {
+            resultEl.className = RESULT[tone];
+            resultEl.textContent = text;
+            running = false;
+            goBtn.hidden = true;
+            resetBtn.hidden = false;
+            resetBtn.focus({ preventScroll: true });
+        }
+
+        function run() {
+            if (running) return;
+            reset();
+            running = true;
+            goBtn.disabled = true;
+            resultEl.textContent = 'Racing…';
+            const ticks = mode === 'tx' ? txScript() : naiveScript();
+            ticks.forEach((tick, i) => {
+                timers.push(setTimeout(() => tick.forEach(fn => fn()), STEP_MS * i + (reduce ? 0 : 200)));
+            });
+        }
+
+        modeBtns.forEach(btn => btn.addEventListener('click', () => {
+            mode = btn.dataset.mode;
+            modeBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+            reset();
+        }));
+        goBtn.addEventListener('click', run);
+        resetBtn.addEventListener('click', () => { reset(); goBtn.focus({ preventScroll: true }); });
+        reset();
     })();
 </script>
 </body>
