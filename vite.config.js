@@ -5,6 +5,11 @@ export default defineConfig({
     plugins: [react()],
     build: {
         rollupOptions: {
+            // Two pages that need bundling; the light case studies in public/ are copied as-is
+            input: {
+                main: 'index.html',
+                cng: 'cng.html',
+            },
             output: {
                 // Keep the WebGL stack in its own cacheable chunk
                 manualChunks(id) {

@@ -1,0 +1,337 @@
+/* CNG kit page. Builds on the homepage tokens in ../styles.css. */
+
+.kit-page { min-height: 100vh; }
+
+/* ---------- Header ---------- */
+
+.kit-top {
+    position: fixed;
+    top: 18px;
+    left: var(--gutter);
+    z-index: 30;
+}
+.kit-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 18px 0 14px;
+    border-radius: 999px;
+    background: rgba(12, 10, 18, 0.6);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    font-size: 15px;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+.kit-back span { color: var(--fg-3); font-weight: 400; }
+.kit-back:hover { color: var(--straw); }
+
+/* ---------- Plain page (no WebGL, and the content search engines read) ---------- */
+
+.kit-main {
+    position: relative;
+    z-index: 2;
+    max-width: 880px;
+    margin-inline: auto;
+    padding: 120px var(--gutter) 80px;
+}
+.kit-title {
+    margin: 14px 0 20px;
+    font-size: clamp(44px, 7vw, 88px);
+    font-weight: 700;
+    font-stretch: 80%;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+}
+.kit-title em {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--straw);
+    letter-spacing: -0.01em;
+}
+.kit-lede { max-width: 52ch; color: var(--fg-2); }
+
+.kit-list {
+    counter-reset: part;
+    display: grid;
+    gap: 1px;
+    margin: 56px 0 40px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--line);
+}
+.kit-list li {
+    counter-increment: part;
+    padding: 28px;
+    background: rgba(12, 10, 18, 0.9);
+}
+.kit-list h2 {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    margin-bottom: 10px;
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+}
+.kit-list h2::before {
+    content: counter(part, decimal-leading-zero);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--straw);
+}
+.kit-what { color: var(--fg-2); }
+.kit-mine {
+    margin-top: 14px;
+    padding-left: 14px;
+    border-left: 2px solid var(--straw);
+}
+.kit-mine::before {
+    content: 'My part · ' attr(data-role);
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--straw);
+}
+.kit-foot { color: var(--fg-2); max-width: 60ch; }
+
+/* ---------- 3D mode ---------- */
+
+.kit-3d body { overflow: hidden; height: 100dvh; }
+.kit-3d .kit-list,
+.kit-3d .kit-foot { display: none; }
+
+.kit-3d .kit-main {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    max-width: min(520px, 100%);
+    margin: 0;
+    padding: 96px var(--gutter) 0;
+    pointer-events: none;
+}
+.kit-3d .kit-main a { pointer-events: auto; }
+.kit-3d .kit-title { font-size: clamp(40px, 5.2vw, 72px); }
+.kit-3d .kit-lede { font-size: 16px; max-width: 40ch; }
+
+.kit-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    touch-action: pan-y;
+}
+.kit-canvas canvas { cursor: grab; }
+.kit-canvas canvas:active { cursor: grabbing; }
+
+/* Once a part is picked, the intro shrinks to a title so the part has room */
+.kit-touring .kit-lede,
+.kit-touring .kit-main .tag { display: none; }
+.kit-3d.kit-touring .kit-title { font-size: clamp(28px, 2.6vw, 36px); }
+.kit-title { transition: font-size 0.5s var(--ease); }
+
+/* Numbered pins floating on the parts */
+.kit-pin {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: rgba(12, 10, 18, 0.72);
+    box-shadow: inset 0 0 0 1px rgba(242, 194, 123, 0.45);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg);
+    transition: background-color 0.3s, color 0.3s, transform 0.3s var(--ease);
+}
+.kit-pin:hover { transform: scale(1.12); }
+.kit-pin.is-active {
+    background: var(--straw);
+    color: #120c05;
+    box-shadow: 0 0 0 6px rgba(242, 194, 123, 0.18);
+}
+.kit-zone {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Part panel */
+.kit-panel {
+    position: fixed;
+    z-index: 20;
+    right: var(--gutter);
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(410px, calc(100vw - var(--gutter) * 2));
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    padding: 28px;
+}
+.kit-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+}
+.kit-count span { color: var(--straw); }
+.kit-name {
+    margin: 10px 0 12px;
+    font-size: clamp(28px, 2.6vw, 36px);
+    font-weight: 680;
+    font-stretch: 85%;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    outline: none;
+}
+.kit-text { color: var(--fg-2); font-size: 16px; }
+.kit-mine-box {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(242, 194, 123, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(242, 194, 123, 0.2);
+    font-size: 15px;
+}
+.kit-role {
+    margin-bottom: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--straw);
+}
+.kit-start { margin-top: 22px; }
+.kit-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+.kit-nav .btn { white-space: normal; text-align: left; height: auto; min-height: 40px; padding-block: 8px; }
+.kit-ghost-btn { box-shadow: inset 0 0 0 1px var(--line-2); color: var(--fg); }
+.kit-ghost-btn:hover { color: var(--straw); }
+
+.kit-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+.kit-dots button {
+    width: 34px;
+    height: 28px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg-3);
+    transition: color 0.2s, background-color 0.2s;
+}
+.kit-dots button:hover { color: var(--fg); background: rgba(255, 255, 255, 0.06); }
+.kit-dots button[aria-current] { color: #120c05; background: var(--straw); }
+
+/* Engine switch */
+.kit-engine {
+    position: fixed;
+    z-index: 20;
+    left: var(--gutter);
+    bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: min(480px, calc(100vw - 410px - var(--gutter) * 3));
+    padding: 10px 18px 10px 10px;
+    border-radius: 999px;
+}
+.kit-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    height: 44px;
+    padding: 0 20px 0 16px;
+    border-radius: 999px;
+    background: var(--fg);
+    color: #0c0a10;
+    font-weight: 600;
+    font-size: 15px;
+    transition: background-color 0.3s;
+}
+.kit-key:hover { background: var(--straw); }
+.kit-key-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 99px;
+    background: #6b6872;
+    transition: background-color 0.3s, box-shadow 0.3s;
+}
+.kit-key.is-on { background: var(--straw); }
+.kit-key.is-on .kit-key-dot { background: #2f6bff; box-shadow: 0 0 10px #6f9bff; }
+.kit-readout { font-size: 13px; line-height: 1.4; color: var(--fg-2); }
+
+/* ---------- Phones and narrow windows: panel becomes a bottom sheet ---------- */
+
+@media (max-width: 899px) {
+    .kit-3d .kit-main { padding-top: 80px; }
+    .kit-3d .kit-title { font-size: 40px; margin: 8px 0 10px; }
+    .kit-3d .kit-lede { font-size: 14px; }
+    .kit-3d.kit-touring .kit-title { font-size: 28px; }
+
+    .kit-panel {
+        top: auto;
+        bottom: 12px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        transform: none;
+        max-height: 46dvh;
+        padding: 20px;
+    }
+    .kit-name { font-size: 26px; margin: 6px 0 8px; }
+    .kit-text { font-size: 15px; }
+    .kit-mine-box { margin-top: 12px; font-size: 14px; }
+    .kit-nav, .kit-start { margin-top: 14px; }
+    .kit-dots { gap: 4px; margin-top: 14px; padding-top: 12px; }
+    .kit-dots button { width: 30px; }
+    .kit-touring .kit-dots { display: none; }
+
+    .kit-engine {
+        top: 18px;
+        right: var(--gutter);
+        left: auto;
+        bottom: auto;
+        max-width: none;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    .kit-engine::before { display: none; }
+    .kit-key { height: 44px; }
+    .kit-readout {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kit-pin, .kit-key, .kit-key-dot { transition: none; }
+}

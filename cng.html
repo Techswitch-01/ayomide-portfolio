@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>A CNG Kit, Taken Apart | Ayomide Sobukonla</title>
+    <meta name="description" content="An interactive 3D sequential-injection CNG conversion kit: follow the gas from the filling valve to the engine, and see what Ayomide Sobukonla does at each part.">
+    <link rel="canonical" href="https://sobukonla-ayomide.netlify.app/cng.html">
+    <meta name="theme-color" content="#06060b">
+    <link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://sobukonla-ayomide.netlify.app/cng.html">
+    <meta property="og:title" content="A CNG kit, taken apart">
+    <meta property="og:description" content="Follow the gas through a sequential-injection CNG conversion, part by part, in 3D.">
+    <meta name="twitter:card" content="summary">
+</head>
+<body class="kit-page">
+
+<a href="#parts" class="skip">Skip to the parts list</a>
+
+<div class="grain" aria-hidden="true"></div>
+
+<header class="kit-top">
+    <a class="kit-back" href="/#lab">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11v2H8v-2zM8 9v2H6V9zm0 4v2H6v-2zm2 2v2H8v-2zm0-8v2H8V7zm2 10v2h-2v-2zm0-12v2h-2V5z"/></svg>
+        Ayomide <span>/ Garage</span>
+    </a>
+</header>
+
+<main class="kit-main">
+    <section class="kit-intro">
+        <p class="tag tag-accent">Garage · Interactive 3D</p>
+        <h1 class="kit-title">A CNG kit,<br><em>taken apart</em></h1>
+        <p class="kit-lede">
+            This is a sequential injection kit, the kind I install, tune, diagnose and leak-test. A converted car keeps its petrol system and gains a second one beside it. Follow the gas from the filling valve to the engine, or tap any part.
+        </p>
+    </section>
+
+    <!-- Source of truth for every part. data-part ids match the 3D layout in src/cng/layout.js -->
+    <ol id="parts" class="kit-list">
+        <li data-part="fill">
+            <h2>Filling valve</h2>
+            <p class="kit-what">Where the station's nozzle connects. A one-way valve inside lets gas in and stops it coming back out, and a cap keeps road dirt off the seal.</p>
+            <p class="kit-mine" data-role="Leak testing">I pressure-test every joint between here and the cylinder for leaks.</p>
+        </li>
+        <li data-part="cylinder">
+            <h2>Cylinder</h2>
+            <p class="kit-what">Stores natural gas compressed to about 200 bar. Its valve has a manual shut-off, an excess-flow valve that closes if a line breaks, and a pressure relief device in case of fire.</p>
+            <p class="kit-mine" data-role="Installing">I mount it on a fixed frame in the boot so it can't shift, with its valve where it can be reached and checked.</p>
+        </li>
+        <li data-part="line">
+            <h2>High-pressure line</h2>
+            <p class="kit-what">Thin steel tubing that carries gas at full cylinder pressure from the boot to the engine bay, clipped along the underside of the car.</p>
+            <p class="kit-mine" data-role="Installing">Routing is most of the job: away from the exhaust and sharp edges, and clipped so it can't rub through.</p>
+        </li>
+        <li data-part="reducer">
+            <h2>Pressure reducer</h2>
+            <p class="kit-what">Drops the gas from about 200 bar to the low pressure the injectors use. Expanding gas gets very cold, so engine coolant runs through the reducer to stop it freezing. A solenoid at the inlet shuts the gas off when the engine stops.</p>
+            <p class="kit-mine" data-role="Installing">I tee it into the cooling system so warm coolant flows through it, then set its output pressure.</p>
+        </li>
+        <li data-part="filter">
+            <h2>Gas filter</h2>
+            <p class="kit-what">Catches oil and fine particles carried from the filling station's compressors before they reach the injectors.</p>
+            <p class="kit-mine" data-role="Diagnosing">A clogged filter starves the engine on gas, so it's on my list for any converted car that runs lean.</p>
+        </li>
+        <li data-part="rail">
+            <h2>Injector rail</h2>
+            <p class="kit-what">One gas injector per engine cylinder, each feeding a nozzle in the intake manifold next to the petrol injector. They fire in the same order as the petrol injectors, which is what “sequential” means.</p>
+            <p class="kit-mine" data-role="Installing">I fit the manifold nozzles evenly, so every cylinder gets the same share of gas.</p>
+        </li>
+        <li data-part="sensor">
+            <h2>Pressure &amp; MAP sensor</h2>
+            <p class="kit-what">Measures the gas pressure and temperature in the rail and the vacuum in the intake manifold, so the gas ECU can correct how long each injector stays open.</p>
+            <p class="kit-mine" data-role="Diagnosing">When a converted car throws a lean code, I compare what this sensor reports with what the engine's own computer sees.</p>
+        </li>
+        <li data-part="ecu">
+            <h2>Gas ECU</h2>
+            <p class="kit-what">Reads the petrol injector signals and translates each one into a gas injection time, using a calibration map. The car's own computer keeps running the engine.</p>
+            <p class="kit-mine" data-role="Tuning">I calibrate it on a laptop, then check the fuel trims over OBD so the engine runs as well on gas as on petrol.</p>
+        </li>
+        <li data-part="switch">
+            <h2>Changeover switch</h2>
+            <p class="kit-what">Sits on the dashboard, shows how much gas is left, and lets the driver choose petrol or gas. In automatic mode the car starts on petrol and swaps to gas once the engine is warm.</p>
+            <p class="kit-mine" data-role="Tuning">I set the engine temperature and revs at which it changes over, so the swap is smooth.</p>
+        </li>
+    </ol>
+
+    <section class="kit-foot">
+        <p>Want the numbers behind a conversion? <a class="spec-link" href="https://techswitch-01.github.io/cng-payback/" target="_blank" rel="noopener">CNG Payback</a> works out when it pays for itself, and <a class="spec-link" href="https://techswitch-01.github.io/obd-lens/" target="_blank" rel="noopener">OBD Lens</a> reads the codes when it doesn't run right.</p>
+    </section>
+</main>
+
+<!-- The 3D kit mounts here (src/cng/main.jsx). Without WebGL, the list above is the page. -->
+<div id="kit-root" aria-hidden="true"></div>
+
+<script type="module" src="/src/cng/main.jsx"></script>
+</body>
+</html>

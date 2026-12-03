@@ -788,6 +788,18 @@ em {
 
 /* RC build */
 .case-rc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+
+/* CNG kit card: a line sketch of the 3D page, with gas moving along the line */
+.case-kit { margin-top: 20px; align-items: center; }
+.kit-sketch { width: 100%; height: auto; overflow: visible; }
+.kit-sketch * { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ks-ghost { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 4 6; }
+.ks-part { stroke: var(--fg-2); stroke-width: 1.6; }
+.ks-line { stroke: var(--straw); stroke-width: 2.4; stroke-dasharray: 2 10; animation: ks-flow 1.6s linear infinite; }
+.ks-lp { stroke: #6f9bff; }
+.ks-num text { fill: var(--fg-3); stroke: none; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+@keyframes ks-flow { to { stroke-dashoffset: -24; } }
+@media (prefers-reduced-motion: reduce) { .ks-line { animation: none; } }
 .rc-reel {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

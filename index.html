@@ -593,6 +593,64 @@
                 </div>
             </article>
         </div>
+
+        <!-- CNG kit in 3D -->
+        <article class="panel case case-kit reveal">
+            <div class="case-copy">
+                <p class="tag tag-accent">Interactive 3D · CNG conversion</p>
+                <h3 class="case-title">A CNG kit, taken apart</h3>
+                <p class="case-text">
+                    The sequential injection kit I install, tune, diagnose and leak-test, rebuilt part by part in 3D. Follow the gas from the filling valve to the engine, start it up and watch the injectors fire in order, and see what I do at each part.
+                </p>
+                <dl class="specs">
+                    <div><dt>Stack</dt><dd>Three.js, React Three Fiber</dd></div>
+                    <div><dt>Parts</dt><dd>Cylinder to injectors, 9 in all</dd></div>
+                </dl>
+                <div class="actions">
+                    <a class="btn btn-solid" href="/cng.html">
+                        Open the kit
+                        <svg class="i" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- A sketch of the same layout: boot on the left, engine bay on the right -->
+            <svg class="kit-sketch" viewBox="0 0 600 300" role="img" aria-label="Line drawing of a CNG kit: cylinder in the boot, a high-pressure line under the car, the reducer, filter and injector rail in the engine bay">
+                <g class="ks-ghost">
+                    <rect x="10" y="40" width="580" height="240" rx="18"/>
+                    <line x1="360" y1="40" x2="360" y2="280"/>
+                    <rect x="470" y="190" width="100" height="70" rx="6"/>
+                </g>
+                <g class="ks-part">
+                    <rect x="40" y="130" width="190" height="80" rx="40"/>
+                    <line x1="90" y1="130" x2="90" y2="210"/>
+                    <line x1="180" y1="130" x2="180" y2="210"/>
+                    <rect x="230" y="160" width="14" height="20" rx="2"/>
+                    <circle cx="410" cy="160" r="30"/>
+                    <circle cx="410" cy="160" r="20"/>
+                    <rect x="448" y="152" width="34" height="16" rx="8"/>
+                    <rect x="500" y="110" width="70" height="16" rx="5"/>
+                    <path d="M510 126v26M527 126v26M544 126v26M561 126v26"/>
+                    <rect x="400" y="60" width="70" height="24" rx="4"/>
+                    <path d="M412 60v-8M427 60v-8M442 60v-8M457 60v-8"/>
+                    <rect x="300" y="64" width="44" height="22" rx="5"/>
+                    <path d="M344 75h56M470 72c40 0 50 20 65 38"/>
+                </g>
+                <path class="ks-line" d="M244 170c20 0 20 70 50 70h80c20 0 36-30 36-50"/>
+                <path class="ks-line ks-lp" d="M440 160h8M482 160c14 0 12-34 26-34"/>
+                <g class="ks-num">
+                    <text x="135" y="118">02</text>
+                    <text x="320" y="262">03</text>
+                    <text x="410" y="118">04</text>
+                    <text x="458" y="190">05</text>
+                    <text x="578" y="122">06</text>
+                    <text x="478" y="80">08</text>
+                    <text x="312" y="54">09</text>
+                    <text x="34" y="30">Boot</text>
+                    <text x="372" y="30">Engine bay</text>
+                </g>
+            </svg>
+        </article>
     </section>
 
     <!-- EXPERIENCE -->
