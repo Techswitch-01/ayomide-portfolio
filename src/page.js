@@ -1,7 +1,7 @@
 import { onChapter } from './chapters.js';
 import { initPlanner } from './planner.js';
 
-export function initPage({ lenis, reduced }) {
+export function initPage({ lenis, reduced, stillClips }) {
     // Mobile menu
     const menuBtn = document.getElementById('menu-btn');
     const menu = document.getElementById('mobile-menu');
@@ -95,9 +95,21 @@ export function initPage({ lenis, reduced }) {
         if (media.tagName === 'IMG' && media.complete && !media.naturalWidth) missing();
     });
 
-    // Play muted preview clips only while they are on screen
+    // Clip posters load as you get near them: browsers have no loading="lazy" for posters
     const clips = document.querySelectorAll('video[data-inview]');
-    if (clips.length && !reduced) {
+    const posters = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.poster = e.target.dataset.poster;
+            posters.unobserve(e.target);
+        });
+    }, { rootMargin: '800px 0px' });
+    clips.forEach((v) => posters.observe(v));
+
+    // Play muted preview clips only while they are on screen. Where data is likely to cost
+    // money they stay still, with a play badge; tapping opens the clip as usual
+    document.documentElement.classList.toggle('still-clips', stillClips);
+    if (clips.length && !reduced && !stillClips) {
         const io = new IntersectionObserver((entries) => {
             entries.forEach((e) => (e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()));
         }, { threshold: 0.4 });

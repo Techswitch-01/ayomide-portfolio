@@ -4,6 +4,8 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <script>document.documentElement.classList.add('js');</script>
+    <!-- The headline and body font: fetched first so the text doesn't reflow late on slow phones -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2">
 
     <!-- SEO -->
     <title>Ayomide Sobukonla | Systems Engineer: Software & Automotive</title>
@@ -589,19 +591,19 @@
                 <div class="rc-reel">
                     <figure>
                         <button class="rc-clip" data-video="/assets/rc/rc-2.mp4" data-title="RC build: Chassis" aria-label="Play clip: Chassis">
-                            <video src="/assets/rc/rc-2.mp4" poster="/assets/rc/rc-2.jpg" muted loop playsinline preload="none" data-inview></video>
+                            <video src="/assets/rc/rc-2.mp4" data-poster="/assets/rc/rc-2.jpg" muted loop playsinline preload="none" data-inview></video>
                         </button>
                         <figcaption>Chassis</figcaption>
                     </figure>
                     <figure>
                         <button class="rc-clip" data-video="/assets/rc/rc-1.mp4" data-title="RC build: Drive test" aria-label="Play clip: Drive test">
-                            <video src="/assets/rc/rc-1.mp4" poster="/assets/rc/rc-1.jpg" muted loop playsinline preload="none" data-inview></video>
+                            <video src="/assets/rc/rc-1.mp4" data-poster="/assets/rc/rc-1.jpg" muted loop playsinline preload="none" data-inview></video>
                         </button>
                         <figcaption>Drive test</figcaption>
                     </figure>
                     <figure>
                         <button class="rc-clip" data-video="/assets/rc/rc-3.mp4" data-title="RC build: Lights" aria-label="Play clip: Lights">
-                            <video src="/assets/rc/rc-3.mp4" poster="/assets/rc/rc-3.jpg" muted loop playsinline preload="none" data-inview></video>
+                            <video src="/assets/rc/rc-3.mp4" data-poster="/assets/rc/rc-3.jpg" muted loop playsinline preload="none" data-inview></video>
                         </button>
                         <figcaption>Lights</figcaption>
                     </figure>
@@ -847,7 +849,7 @@
         <div class="ride-reel reveal" data-optional-group>
             <figure data-optional>
                 <button class="ride-clip" data-video="/assets/cycling/ride-1.mp4" data-title="Cycling: on the road" aria-label="Play clip: on the road">
-                    <video src="/assets/cycling/ride-1.mp4" poster="/assets/cycling/ride-1-poster.jpg" muted loop playsinline preload="metadata" data-inview></video>
+                    <video src="/assets/cycling/ride-1.mp4" data-poster="/assets/cycling/ride-1-poster.jpg" muted loop playsinline preload="none" data-inview></video>
                 </button>
             </figure>
             <figure data-optional>
@@ -855,7 +857,7 @@
             </figure>
             <figure data-optional>
                 <button class="ride-clip" data-video="/assets/cycling/ride-2.mp4" data-title="Cycling: from the handlebars" aria-label="Play clip: from the handlebars">
-                    <video src="/assets/cycling/ride-2.mp4" poster="/assets/cycling/ride-2-poster.jpg" muted loop playsinline preload="metadata" data-inview></video>
+                    <video src="/assets/cycling/ride-2.mp4" data-poster="/assets/cycling/ride-2-poster.jpg" muted loop playsinline preload="none" data-inview></video>
                 </button>
             </figure>
             <figure data-optional>
