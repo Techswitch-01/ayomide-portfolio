@@ -1,6 +1,7 @@
 // "Plan your project": clients pick what they need and get a price range and timeline,
 // then send the job sheet with their name and contact through Netlify Forms (form
 // "project-enquiry" in index.html). Submissions land under Forms in the Netlify dashboard.
+// Or they open a WhatsApp chat with the job sheet already written out.
 //
 // RATES: every number on the tool comes from here. Change any of them and the tool updates;
 // nothing else needs editing. Prices are in naira, `weeks` is [fastest, slowest].
@@ -38,6 +39,7 @@ const RATES = {
 };
 
 const EMAIL = 'sobukonlaolatunbosun1@gmail.com';
+const WHATSAPP = '2348059625307'; // international format, no + or leading 0
 
 const naira = (n) => {
     if (n >= 1e6) return `₦${(n / 1e6).toFixed(n % 1e6 === 0 ? 0 : 1).replace(/\.0$/, '')}M`;
@@ -84,6 +86,7 @@ export function initPlanner() {
     const totalEl = root.querySelector('[data-plan="total"]');
     const timeEl = root.querySelector('[data-plan="time"]');
     const careEl = root.querySelector('[data-plan="care"]');
+    const waLink = root.querySelector('[data-plan="whatsapp"]');
     const form = root.querySelector('[data-plan="form"]');
     const jobField = root.querySelector('[data-plan="job"]');
     const sendBtn = root.querySelector('[data-plan="send"]');
@@ -100,6 +103,12 @@ export function initPlanner() {
     root.querySelector('[data-plan="care-price"]').textContent = `${range(RATES.care.price)} a month`;
 
     let summary = '';
+
+    // Carries over anything already typed under "About your project"
+    function syncWhatsApp() {
+        const text = `${summary.trimEnd()}\n${form.elements.message.value.trim()}`;
+        waLink.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+    }
 
     function update(e) {
         // Typing in the send form isn't a change to the plan
@@ -186,9 +195,11 @@ export function initPlanner() {
             `Timeline: ${weeksText(wk)}${rush ? ' (rush)' : ''}`,
             care ? `Care after launch: ${range(RATES.care.price)} a month` : null,
         ].filter((l) => l !== null).join('\n');
+        syncWhatsApp();
     }
 
     root.addEventListener('change', update);
+    form.addEventListener('input', syncWhatsApp);
     update();
 
     // On phones the sheet is below the options: keep the total pinned while the options are
@@ -226,9 +237,11 @@ export function initPlanner() {
             sent.focus();
         } catch {
             errorEl.replaceChildren(
-                "That didn't go through. Copy the job sheet and email it to ",
+                "That didn't go through. Send it on ",
+                el('a', { href: waLink.href, target: '_blank', rel: 'noopener', text: 'WhatsApp' }),
+                ' instead, or copy it and email ',
                 el('a', { href: `mailto:${EMAIL}`, text: EMAIL }),
-                ' instead.'
+                '.'
             );
             errorEl.hidden = false;
         } finally {

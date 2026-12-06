@@ -779,6 +779,7 @@ html.lite[data-chapter='7'] #world { --wx: 0%; --wy: -2%; --wr: 0deg; }
 .plan-sheet .btn-solid:hover { background: #3a2ad0; }
 .plan-sheet .btn-glass { color: #16131c; box-shadow: inset 0 0 0 1px rgba(22, 19, 28, 0.25); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .plan-sheet .btn-glass:hover { color: #3a2ad0; }
+.plan-wa { width: 100%; margin-top: 22px; }
 /* Send form on the sheet: ruled fields, like filling in a workshop ticket */
 .plan-send { margin-top: 24px; padding-top: 18px; border-top: 1.5px solid #16131c; }
 .plan-send-title { margin-bottom: 4px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
