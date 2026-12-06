@@ -204,7 +204,7 @@
         </ol>
 
         <!-- PLAN YOUR PROJECT: options and prices come from RATES in src/planner.js -->
-        <form id="planner" class="planner panel reveal" aria-labelledby="planner-title" onsubmit="return false">
+        <div id="planner" class="planner panel reveal" role="group" aria-labelledby="planner-title">
             <div class="plan-pick">
                 <p class="tag tag-accent">Plan your project</p>
                 <h3 id="planner-title" class="plan-title">What do you need?</h3>
@@ -251,24 +251,48 @@
                         <p class="plan-time">Ready in <span data-plan="time"></span></p>
                         <p class="plan-care-line" data-plan="care" hidden></p>
                     </div>
-                    <div class="plan-actions">
-                        <a class="btn btn-solid" data-plan="send" href="#">
-                            Send this to Ayomide
-                            <svg class="i" viewBox="0 0 24 24"><use href="#i-mail"/></svg>
-                        </a>
-                        <button type="button" class="btn btn-glass" data-plan="copy">
-                            <svg class="i" viewBox="0 0 24 24"><use href="#i-copy"/></svg>
-                            <span>Copy instead</span>
-                        </button>
+                    <!-- Received by Netlify Forms: submissions show under Forms in the Netlify dashboard -->
+                    <form class="plan-send" name="project-enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-plan="form">
+                        <input type="hidden" name="form-name" value="project-enquiry">
+                        <input type="hidden" name="job-sheet" data-plan="job">
+                        <p class="plan-trap" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+                        <p class="plan-send-title">Send me this job sheet</p>
+                        <label class="plan-field">
+                            <span>Your name</span>
+                            <input name="name" required autocomplete="name">
+                        </label>
+                        <label class="plan-field">
+                            <span>Email or WhatsApp number</span>
+                            <input name="contact" required autocomplete="on">
+                        </label>
+                        <label class="plan-field">
+                            <span>About your project <i>(optional)</i></span>
+                            <textarea name="message" rows="3"></textarea>
+                        </label>
+                        <div class="plan-actions">
+                            <button class="btn btn-solid" type="submit" data-plan="send">
+                                <span>Send to Ayomide</span>
+                                <svg class="i" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+                            </button>
+                            <button type="button" class="btn btn-glass" data-plan="copy">
+                                <svg class="i" viewBox="0 0 24 24"><use href="#i-copy"/></svg>
+                                <span>Copy instead</span>
+                            </button>
+                        </div>
+                        <p class="plan-error" data-plan="error" role="alert" hidden></p>
+                    </form>
+                    <div class="plan-sent" data-plan="sent" hidden tabindex="-1">
+                        <p class="plan-sent-title">Sent. Thank you!</p>
+                        <p data-plan="sent-note"></p>
                     </div>
                     <p class="plan-small">A rough guide, not a quote. Every project is different, so the final price comes after we've talked about what you need.</p>
                 </div>
             </aside>
 
-        </form>
+        </div>
 
         <!-- Phones: the running total, pinned while you pick, until the sheet itself is on screen.
-             Outside the form because the panel's backdrop-filter would trap position: fixed. -->
+             Outside the planner because the panel's backdrop-filter would trap position: fixed. -->
         <a class="plan-peek" data-plan="peek" href="#plan-sheet" hidden>
             <span data-plan="peek-total"></span>
             <span class="plan-peek-cta">See job sheet</span>

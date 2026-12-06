@@ -1,5 +1,6 @@
 // "Plan your project": clients pick what they need and get a price range and timeline,
-// then send the whole job sheet to Ayomide by email.
+// then send the job sheet with their name and contact through Netlify Forms (form
+// "project-enquiry" in index.html). Submissions land under Forms in the Netlify dashboard.
 //
 // RATES: every number on the tool comes from here. Change any of them and the tool updates;
 // nothing else needs editing. Prices are in naira, `weeks` is [fastest, slowest].
@@ -83,7 +84,11 @@ export function initPlanner() {
     const totalEl = root.querySelector('[data-plan="total"]');
     const timeEl = root.querySelector('[data-plan="time"]');
     const careEl = root.querySelector('[data-plan="care"]');
+    const form = root.querySelector('[data-plan="form"]');
+    const jobField = root.querySelector('[data-plan="job"]');
     const sendBtn = root.querySelector('[data-plan="send"]');
+    const errorEl = root.querySelector('[data-plan="error"]');
+    const sent = root.querySelector('[data-plan="sent"]');
     const copyBtn = root.querySelector('[data-plan="copy"]');
     const empty = root.querySelector('[data-plan="empty"]');
     const result = root.querySelector('[data-plan="result"]');
@@ -96,7 +101,13 @@ export function initPlanner() {
 
     let summary = '';
 
-    function update() {
+    function update(e) {
+        // Typing in the send form isn't a change to the plan
+        if (e && form.contains(e.target)) return;
+        // A changed plan is a new job sheet: bring the form back so it can be sent too
+        form.hidden = false;
+        sent.hidden = true;
+        errorEl.hidden = true;
         const picked = RATES.services.filter((s) => root.querySelector(`input[name="service"][value="${s.id}"]`).checked);
         const ids = picked.map((s) => s.id);
 
@@ -169,8 +180,12 @@ export function initPlanner() {
             '',
         ].filter((l) => l !== null).join('\n');
 
-        const subject = `Project enquiry: ${picked.map((s) => s.name).join(', ')}`;
-        sendBtn.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`;
+        jobField.value = [
+            ...text,
+            `Estimate: ${range([low, high])}`,
+            `Timeline: ${weeksText(wk)}${rush ? ' (rush)' : ''}`,
+            care ? `Care after launch: ${range(RATES.care.price)} a month` : null,
+        ].filter((l) => l !== null).join('\n');
     }
 
     root.addEventListener('change', update);
@@ -187,6 +202,40 @@ export function initPlanner() {
         new IntersectionObserver(([e]) => { sheetIn = e.isIntersecting; sync(); }, { threshold: 0.35 }).observe(sheet);
         sync();
     }
+
+    // Posted in the background so the page stays put; Netlify reads the form-encoded body
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        const label = sendBtn.querySelector('span');
+        sendBtn.disabled = true;
+        label.textContent = 'Sending…';
+        errorEl.hidden = true;
+        try {
+            const res = await fetch('/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(new FormData(form)).toString(),
+            });
+            if (!res.ok) throw new Error(res.status);
+            const contact = form.elements.contact.value.trim();
+            sent.querySelector('[data-plan="sent-note"]').textContent =
+                `I've got your job sheet and I'll get back to you at ${contact}.`;
+            form.hidden = true;
+            sent.hidden = false;
+            sent.focus();
+        } catch {
+            errorEl.replaceChildren(
+                "That didn't go through. Copy the job sheet and email it to ",
+                el('a', { href: `mailto:${EMAIL}`, text: EMAIL }),
+                ' instead.'
+            );
+            errorEl.hidden = false;
+        } finally {
+            sendBtn.disabled = false;
+            label.textContent = 'Send to Ayomide';
+        }
+    });
 
     copyBtn.addEventListener('click', async () => {
         const label = copyBtn.querySelector('span');
