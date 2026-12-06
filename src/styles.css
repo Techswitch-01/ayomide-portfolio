@@ -166,6 +166,70 @@ em {
     backdrop-filter: var(--glass-filter, blur(0)) blur(1.5px) saturate(140%);
 }
 
+/* ---------- Lite mode (see tier.js) ---------- */
+
+/* The world as a still: the same heat-tint colours drawn once, on one layer that slides a
+   little between chapters (a compositor move, nothing re-renders) */
+.lite body { background: var(--bg); }
+.lite #world {
+    inset: -12%;
+    background:
+        radial-gradient(22% 20% at 58% 30%, rgba(6, 6, 11, 0.85), transparent 75%),
+        radial-gradient(70% 45% at 25% 12%, rgba(91, 61, 245, 0.9), transparent 72%),
+        radial-gradient(45% 40% at 85% 22%, rgba(58, 42, 208, 0.75), transparent 72%),
+        radial-gradient(55% 45% at 78% 82%, rgba(217, 130, 47, 0.7), transparent 72%),
+        radial-gradient(45% 40% at 30% 78%, rgba(150, 82, 120, 0.55), transparent 72%),
+        radial-gradient(30% 25% at 62% 62%, rgba(242, 194, 123, 0.22), transparent 72%),
+        #1a1230;
+    transform: translate3d(var(--wx, 0%), var(--wy, 0%), 0) rotate(var(--wr, 0deg));
+    transition: transform 1.8s var(--ease);
+    will-change: transform;
+}
+html.lite[data-chapter='1'] #world { --wx: -5%; --wy: 3%; --wr: -5deg; }
+html.lite[data-chapter='2'] #world { --wx: 4%; --wy: -3%; --wr: 6deg; }
+html.lite[data-chapter='3'] #world { --wx: -3%; --wy: -4%; --wr: 9deg; }
+html.lite[data-chapter='4'] #world { --wx: 5%; --wy: 4%; --wr: -8deg; }
+html.lite[data-chapter='5'] #world { --wx: -6%; --wy: 1%; --wr: 3deg; }
+html.lite[data-chapter='6'] #world { --wx: 3%; --wy: 5%; --wr: -3deg; }
+html.lite[data-chapter='7'] #world { --wx: 0%; --wy: -2%; --wr: 0deg; }
+@media (prefers-reduced-motion: reduce) { .lite #world { transition: none; } }
+.lite .grain { inset: 0; }
+
+/* The glass mark's place in the hero, held by the mark itself in heat tint */
+.lite .hero { position: relative; }
+.lite .hero::before {
+    content: '';
+    position: absolute;
+    right: 10%;
+    top: 19%;
+    width: min(34vw, 180px);
+    aspect-ratio: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(115deg, rgba(255, 255, 255, 0.55), transparent 32%),
+        linear-gradient(160deg, #f2c27b, #d9822f 38%, #7a4fd8 72%, #3a2ad0);
+    -webkit-mask: url('/assets/logo-mark.svg') center / contain no-repeat;
+    mask: url('/assets/logo-mark.svg') center / contain no-repeat;
+    opacity: 0.9;
+    transform: rotate(-6deg);
+}
+@media (min-width: 1024px) {
+    .lite .hero::before {
+        right: 9%;
+        top: 24%;
+        width: clamp(240px, 25vw, 380px);
+    }
+}
+
+/* Blur over a moving page is redrawn every frame; solid tints read the same and cost nothing */
+.lite [data-glass] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(180deg, rgba(46, 40, 62, 0.94), rgba(24, 20, 34, 0.94));
+}
+.lite .panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(15, 13, 22, 0.94); }
+.lite .mobile-menu { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12, 10, 18, 0.98); }
+
 .panel {
     position: relative;
     border-radius: var(--radius);
@@ -568,6 +632,191 @@ em {
 .service p { color: var(--fg-2); }
 @media (max-width: 899px) {
     .service { grid-template-columns: minmax(0, 1fr); padding: 26px 0; }
+}
+
+/* ---------- Plan your project ---------- */
+
+.planner {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(24px, 4vw, 56px);
+    margin-top: 40px;
+    padding: clamp(22px, 3.6vw, 48px);
+}
+.plan-title {
+    margin: 12px 0 10px;
+    font-size: clamp(32px, 3.4vw, 48px);
+    font-weight: 680;
+    font-stretch: 80%;
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+.plan-lede { color: var(--fg-2); max-width: 52ch; }
+
+.plan-group { margin-top: 30px; border: 0; padding: 0; min-width: 0; }
+.plan-legend {
+    margin-bottom: 12px;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+}
+.plan-legend i { font-style: normal; color: var(--straw); }
+
+.plan-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.plan-opts-tight .plan-opt { padding-block: 12px; }
+
+.plan-opt {
+    position: relative;
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    grid-template-areas: 'box body' 'box price';
+    gap: 2px 12px;
+    align-items: start;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 0 0 1px var(--line);
+    cursor: pointer;
+    transition: background-color 0.25s, box-shadow 0.25s;
+}
+.plan-opt:hover { background: rgba(255, 255, 255, 0.06); }
+.plan-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.plan-opt-box {
+    grid-area: box;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+.plan-opt-body { grid-area: body; display: flex; flex-direction: column; gap: 2px; }
+.plan-opt-name { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.plan-opt-note { font-size: 13px; line-height: 1.4; color: var(--fg-3); }
+.plan-opt-price { grid-area: price; margin-top: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; color: var(--fg-3); }
+.plan-care { margin-top: 10px; grid-template-areas: 'box body'; }
+
+.plan-input:checked ~ .plan-opt-box {
+    background: var(--straw) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23120c05' d='M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z'/%3E%3C/svg%3E") center / 14px no-repeat;
+    box-shadow: none;
+}
+.plan-opt:has(.plan-input:checked) { background: rgba(242, 194, 123, 0.08); box-shadow: inset 0 0 0 1px rgba(242, 194, 123, 0.45); }
+.plan-opt:has(.plan-input:checked) .plan-opt-price { color: var(--straw); }
+.plan-opt:has(.plan-input:focus-visible) { outline: 2px solid var(--straw); outline-offset: 2px; }
+
+.plan-pace {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.plan-seg { position: relative; cursor: pointer; }
+.plan-seg input { position: absolute; opacity: 0; }
+.plan-seg span {
+    display: block;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 560;
+    color: var(--fg-2);
+    transition: background-color 0.25s, color 0.25s;
+}
+.plan-seg input:checked + span { background: var(--fg); color: #0c0a10; }
+.plan-seg input:focus-visible + span { outline: 2px solid var(--straw); outline-offset: 2px; }
+
+/* The job sheet: a cream workshop ticket with a torn bottom edge */
+.plan-sheet {
+    position: sticky;
+    top: 110px;
+    align-self: start;
+    padding: 26px 26px 34px;
+    border-radius: 18px 18px 0 0;
+    background: #f4efe6;
+    color: #16131c;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+    -webkit-mask: radial-gradient(circle 7px at 50% 100%, transparent 6.5px, #000 7px) 0 100% / 18px 14px repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat;
+    mask: radial-gradient(circle 7px at 50% 100%, transparent 6.5px, #000 7px) 0 100% / 18px 14px repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat;
+}
+.plan-sheet-head {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid #16131c;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.plan-empty { padding: 28px 0 8px; color: #6c6672; font-size: 15px; }
+.plan-lines { padding: 6px 0; }
+.plan-lines li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px dashed rgba(22, 19, 28, 0.22);
+    font-size: 14px;
+}
+.plan-lines li span:last-child { flex: none; font-family: var(--mono); font-size: 12px; }
+.plan-total { padding-top: 18px; }
+.plan-total-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6c6672; }
+.plan-total-num {
+    margin: 6px 0 4px;
+    font-size: clamp(30px, 3vw, 40px);
+    font-weight: 720;
+    font-stretch: 80%;
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+.plan-time { font-size: 15px; }
+.plan-time span { font-weight: 650; }
+.plan-care-line { margin-top: 4px; font-size: 14px; color: #4b4552; }
+.plan-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.plan-sheet .btn-solid { background: #16131c; color: #f4efe6; }
+.plan-sheet .btn-solid:hover { background: #3a2ad0; }
+.plan-sheet .btn-glass { color: #16131c; box-shadow: inset 0 0 0 1px rgba(22, 19, 28, 0.25); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.plan-sheet .btn-glass:hover { color: #3a2ad0; }
+.plan-small { margin-top: 16px; font-size: 12px; line-height: 1.5; color: #6c6672; }
+
+.plan-peek { display: none; }
+
+@media (max-width: 1023px) {
+    .planner { grid-template-columns: minmax(0, 1fr); }
+    .plan-sheet { position: static; scroll-margin-top: 96px; }
+    .plan-peek {
+        position: fixed;
+        z-index: 40;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        border-radius: 16px;
+        background: #f4efe6;
+        color: #16131c;
+        box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7);
+        font-size: 18px;
+        font-weight: 700;
+        font-stretch: 85%;
+        letter-spacing: -0.01em;
+        transform: translateY(0);
+        transition: transform 0.4s var(--ease), opacity 0.3s;
+    }
+    .plan-peek.is-away { transform: translateY(140%); opacity: 0; pointer-events: none; }
+    .plan-peek[hidden] { display: none !important; }
+    .plan-peek-cta { font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; }
+}
+@media (max-width: 599px) {
+    .plan-opts { grid-template-columns: minmax(0, 1fr); }
+    .plan-pace { display: flex; }
+    .plan-seg { flex: 1; text-align: center; }
+    .plan-seg span { padding-inline: 10px; }
 }
 
 .workbench {

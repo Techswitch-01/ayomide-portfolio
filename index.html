@@ -203,6 +203,77 @@
             </li>
         </ol>
 
+        <!-- PLAN YOUR PROJECT: options and prices come from RATES in src/planner.js -->
+        <form id="planner" class="planner panel reveal" aria-labelledby="planner-title" onsubmit="return false">
+            <div class="plan-pick">
+                <p class="tag tag-accent">Plan your project</p>
+                <h3 id="planner-title" class="plan-title">What do you need?</h3>
+                <p class="plan-lede">Tick everything that applies. You'll get a price range and a timeline straight away, and you can send it to me as a starting point.</p>
+
+                <fieldset class="plan-group">
+                    <legend class="plan-legend">01 <i>/</i> The work</legend>
+                    <div class="plan-opts" data-plan="services"></div>
+                </fieldset>
+
+                <fieldset class="plan-group" data-plan="extras-group" hidden>
+                    <legend class="plan-legend">02 <i>/</i> Extras</legend>
+                    <div class="plan-opts plan-opts-tight" data-plan="extras"></div>
+                </fieldset>
+
+                <fieldset class="plan-group">
+                    <legend class="plan-legend">03 <i>/</i> When</legend>
+                    <div class="plan-pace">
+                        <label class="plan-seg"><input type="radio" name="pace" value="standard" checked><span>Standard pace</span></label>
+                        <label class="plan-seg"><input type="radio" name="pace" value="rush"><span>I need it sooner</span></label>
+                    </div>
+                    <label class="plan-opt plan-care">
+                        <input class="plan-input" type="checkbox" name="care">
+                        <span class="plan-opt-box" aria-hidden="true"></span>
+                        <span class="plan-opt-body">
+                            <span class="plan-opt-name">Keep it running after launch</span>
+                            <span class="plan-opt-note">Updates, fixes and hosting checks: <span data-plan="care-price"></span></span>
+                        </span>
+                    </label>
+                </fieldset>
+            </div>
+
+            <aside id="plan-sheet" class="plan-sheet" aria-live="polite">
+                <div class="plan-sheet-head">
+                    <span>Job sheet</span>
+                    <span>Estimate</span>
+                </div>
+                <p class="plan-empty" data-plan="empty">Nothing ticked yet. Pick the work on the left and the estimate builds here.</p>
+                <div data-plan="result" hidden>
+                    <ul class="plan-lines" data-plan="lines"></ul>
+                    <div class="plan-total">
+                        <p class="plan-total-label">Estimated cost</p>
+                        <p class="plan-total-num" data-plan="total"></p>
+                        <p class="plan-time">Ready in <span data-plan="time"></span></p>
+                        <p class="plan-care-line" data-plan="care" hidden></p>
+                    </div>
+                    <div class="plan-actions">
+                        <a class="btn btn-solid" data-plan="send" href="#">
+                            Send this to Ayomide
+                            <svg class="i" viewBox="0 0 24 24"><use href="#i-mail"/></svg>
+                        </a>
+                        <button type="button" class="btn btn-glass" data-plan="copy">
+                            <svg class="i" viewBox="0 0 24 24"><use href="#i-copy"/></svg>
+                            <span>Copy instead</span>
+                        </button>
+                    </div>
+                    <p class="plan-small">A rough guide, not a quote. Every project is different, so the final price comes after we've talked about what you need.</p>
+                </div>
+            </aside>
+
+        </form>
+
+        <!-- Phones: the running total, pinned while you pick, until the sheet itself is on screen.
+             Outside the form because the panel's backdrop-filter would trap position: fixed. -->
+        <a class="plan-peek" data-plan="peek" href="#plan-sheet" hidden>
+            <span data-plan="peek-total"></span>
+            <span class="plan-peek-cta">See job sheet</span>
+        </a>
+
         <div class="workbench reveal">
             <p class="tag">Also on the workbench</p>
             <ul class="chips">
