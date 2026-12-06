@@ -27,7 +27,7 @@ if (!reduced && !lite) {
     });
 }
 
-initPage({ lenis: () => lenis, reduced });
+initPage({ lenis: () => lenis, reduced, stillClips: (lite && compact) || !!navigator.connection?.saveData });
 initGlass({ compact: compact || lite });
 trackChapters();
 

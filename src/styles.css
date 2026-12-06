@@ -1212,10 +1212,14 @@ html.lite[data-chapter='7'] #world { --wx: 0%; --wy: -2%; --wr: 0deg; }
 
 /* Headline lines rise out of a mask instead */
 .js .hero-title .line.reveal { opacity: 1; transform: none; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
-.js .hero-title .line > span { display: inline-block; transform: translateY(110%); transition: transform 1.2s var(--ease); }
-.js .hero-title .line.is-in > span { transform: none; }
-.hero-title .line:nth-child(2) > span { transition-delay: 0.08s; }
-.hero-title .line:nth-child(3) > span { transition-delay: 0.16s; }
+
+/* The hero is on screen from the start, so CSS plays its entrance without waiting for the script */
+.js .hero-title .line > span { display: inline-block; animation: hero-line 1.2s var(--ease) backwards; }
+.js .hero .reveal:not(.line) { opacity: 1; transform: none; transition: none; animation: hero-rise 1s var(--ease) backwards; }
+.js .hero-title .line:nth-child(2) > span { animation-delay: 0.08s; }
+.js .hero-title .line:nth-child(3) > span { animation-delay: 0.16s; }
+@keyframes hero-line { from { transform: translateY(110%); } }
+@keyframes hero-rise { from { opacity: 0.01; transform: translateY(28px); } }
 
 .grid-2 > .reveal:nth-child(2), .phones + .reveal { transition-delay: 0.1s; }
 .services .reveal:nth-child(2) { transition-delay: 0.06s; }
@@ -1249,6 +1253,22 @@ html.lite[data-chapter='7'] #world { --wx: 0%; --wy: -2%; --wr: 0deg; }
 .ride-reel img, .ride-reel video { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .ride-clip { display: block; width: 100%; transition: transform 0.5s var(--ease); }
 .ride-clip:hover { transform: scale(1.03); }
+/* Phones on lite: clips wait for a tap, so say they can be played */
+.still-clips :is(.rc-clip, .ride-clip) { position: relative; }
+.still-clips :is(.rc-clip, .ride-clip)::after {
+    content: 'Play';
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: rgba(12, 10, 18, 0.82);
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1;
+    text-transform: uppercase;
+}
 @media (max-width: 767px) {
     .ride-reel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ride-reel figure:nth-child(even) { transform: translateY(20px); }
