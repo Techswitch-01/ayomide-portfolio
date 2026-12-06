@@ -1,4 +1,5 @@
 import { onChapter } from './chapters.js';
+import { initPlanner } from './planner.js';
 
 export function initPage({ lenis, reduced }) {
     // Mobile menu
@@ -28,6 +29,8 @@ export function initPage({ lenis, reduced }) {
         items.forEach((el) => io.observe(el));
     }
 
+    initPlanner();
+
     // Work filter
     const filters = document.querySelectorAll('[data-filter]');
     const cases = document.querySelectorAll('#work [data-cat]');
@@ -39,16 +42,16 @@ export function initPage({ lenis, reduced }) {
         document.querySelectorAll('#work .grid-2').forEach((row) => {
             row.hidden = [...row.children].every((c) => c.hidden);
         });
-        lenis?.resize();
+        lenis()?.resize();
     }));
 
     // Dialogs: pause smooth scrolling while one is open
     const openDialog = (dialog) => {
         dialog.showModal();
-        lenis?.stop();
+        lenis()?.stop();
     };
     document.querySelectorAll('dialog').forEach((dialog) => {
-        dialog.addEventListener('close', () => lenis?.start());
+        dialog.addEventListener('close', () => lenis()?.start());
         dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
     });
 

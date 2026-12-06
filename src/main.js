@@ -8,33 +8,37 @@ import Lenis from 'lenis';
 import { initGlass } from './glass.js';
 import { trackChapters } from './chapters.js';
 import { initPage } from './page.js';
+import { detect, goLite, onDowngrade } from './tier.js';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const compact = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+const { lite, webgl } = detect();
 
+if (lite) document.documentElement.classList.add('lite');
+if (!webgl) document.documentElement.classList.add('no-webgl');
+
+// Native scrolling runs off the main thread; Lenis is a nicety for machines with headroom
 let lenis = null;
-if (!reduced) {
+if (!reduced && !lite) {
     lenis = new Lenis({ autoRaf: true, anchors: { offset: -96 } });
+    onDowngrade(() => {
+        lenis.destroy();
+        lenis = null;
+    });
 }
 
-initPage({ lenis, reduced });
-initGlass({ compact });
+initPage({ lenis: () => lenis, reduced });
+initGlass({ compact: compact || lite });
 trackChapters();
 
-// WebGL loads after the page is usable, in its own chunk
-const hasWebGL = (() => {
-    try {
-        return !!document.createElement('canvas').getContext('webgl2');
-    } catch {
-        return false;
-    }
-})();
-
-if (hasWebGL) {
+// WebGL loads after the page is usable, in its own chunk, and only where it will run smoothly
+if (!lite) {
     import('./islands.jsx').then(({ mountWorld, mountLiquidLogos }) => {
-        mountWorld(document.getElementById('world'), { reduced, compact });
-        mountLiquidLogos(document.querySelectorAll('[data-liquid-logo]'), { reduced });
+        const world = mountWorld(document.getElementById('world'), { reduced, compact, onGiveUp: goLite });
+        const logos = mountLiquidLogos(document.querySelectorAll('[data-liquid-logo]'), { reduced });
+        onDowngrade(() => {
+            world.unmount();
+            logos.unmount();
+        });
     });
-} else {
-    document.documentElement.classList.add('no-webgl');
 }

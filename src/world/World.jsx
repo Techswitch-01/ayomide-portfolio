@@ -146,15 +146,21 @@ function Studio() {
 class Boundary extends Component {
     state = { failed: false };
     static getDerivedStateFromError() { return { failed: true }; }
-    componentDidCatch() { document.documentElement.classList.add('no-webgl'); }
+    componentDidCatch() {
+        document.documentElement.classList.add('no-webgl');
+        setTimeout(() => this.props.onGiveUp?.(), 0);
+    }
     render() { return this.state.failed ? null : this.props.children; }
 }
 
 // Watches the frame rate. A device that can't keep up first drops resolution, then loses the
-// glass mark (the most expensive piece: it renders the scene a second time every frame).
-function Adaptive({ onStruggle }) {
+// glass mark (the most expensive piece: it renders the scene a second time every frame), and
+// if it still can't, hands the page over to lite mode (see tier.js).
+function Adaptive({ onStruggle, onGiveUp }) {
     const setDpr = useThree((s) => s.setDpr);
     const drops = useRef(0);
+    // Outside React's render: giving up unmounts this very tree
+    const giveUp = () => setTimeout(() => onGiveUp?.(), 0);
     return (
         <PerformanceMonitor
             bounds={() => [40, 60]}
@@ -163,19 +169,20 @@ function Adaptive({ onStruggle }) {
                 drops.current += 1;
                 setDpr(drops.current === 1 ? 0.8 : 0.6);
                 if (drops.current >= 2) onStruggle();
+                if (drops.current >= 3) giveUp();
             }}
-            onFallback={() => { setDpr(0.6); onStruggle(); }}
+            onFallback={giveUp}
         />
     );
 }
 
-export default function World({ reduced, compact }) {
+export default function World({ reduced, compact, onGiveUp }) {
     const [stop, setStop] = useState(STOPS[0]);
     const [lite, setLite] = useState(false);
     useEffect(() => onChapter((c) => setStop(STOPS[c.index] ?? STOPS[0])), []);
 
     return (
-        <Boundary>
+        <Boundary onGiveUp={onGiveUp}>
             <ShaderGradientCanvas
                 style={{ position: 'absolute', inset: 0 }}
                 pixelDensity={compact ? 0.9 : 1.25}
@@ -205,7 +212,7 @@ export default function World({ reduced, compact }) {
                     smoothTime={reduced ? 0 : 1.1}
                     {...stop}
                 />
-                <Adaptive onStruggle={() => setLite(true)} />
+                <Adaptive onStruggle={() => setLite(true)} onGiveUp={onGiveUp} />
                 <Studio />
                 {!lite && <GlassMark reduced={reduced} compact={compact} />}
             </ShaderGradientCanvas>
