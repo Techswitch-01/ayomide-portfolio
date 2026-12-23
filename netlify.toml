@@ -10,3 +10,10 @@
   for = "/build/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# The old Netlify address sends visitors to the custom domain, keeping the page path
+[[redirects]]
+  from = "https://sobukonla-ayomide.netlify.app/*"
+  to = "https://sobukonlaayomide.cv/:splat"
+  status = 301
+  force = true
